@@ -52,13 +52,23 @@ const loginUser = async (req: Request, res: Response): Promise<void> => {
   try {
     const result = await loginService(email, password);
 
-    // si tu loginService devuelve { jwt } o { error }
     if ((result as any).error) {
       res.status(401).json(result);
       return;
     }
 
-    res.status(200).json(result);
+    const token = (result as any).jwt;
+
+    // 🔐 Seteamos la cookie acá (capa HTTP)
+    res.cookie("jwt", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 1000 * 60 * 60 * 24, // 1 día
+      path: "/", // importante
+    });
+
+    res.status(200).json({ message: "Login successful" });
     return;
 
   } catch (err: any) {

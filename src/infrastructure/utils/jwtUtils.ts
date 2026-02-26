@@ -1,20 +1,20 @@
 import { Response } from "express";
-import jwt from "jsonwebtoken"; // ✅ FIX
+import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET || "secret";
-const JWT_EXPIRY = process.env.JWT_EXPIRY || "3600";
+const JWT_SECRET = "secretsecret";
+// 1 hora en segundos
+const EXPIRATION_SECONDS = 60 * 60;
 
-const generateJWT = (userId: string) => {
-  const token = jwt.sign(
-    { userId },
-    JWT_SECRET,
-    { expiresIn: Number(JWT_EXPIRY) }
-  );
+export const generateJWT = (userId: string): string => {
+  const payload = {
+    userId,
+    exp: Math.floor(Date.now() / 1000) + EXPIRATION_SECONDS
+  };
 
-  return token;
+  return jwt.sign(payload, JWT_SECRET);
 };
 
-const clearJWT = (res: Response) => {
+export const clearJWT = (res: Response): void => {
   res.cookie("jwt", "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -23,6 +23,3 @@ const clearJWT = (res: Response) => {
     path: "/",
   });
 };
-
-export { generateJWT, clearJWT };
-
